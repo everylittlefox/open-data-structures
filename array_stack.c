@@ -67,13 +67,18 @@ int main(int argc, char *argv[argc + 1]) {
     }
   }
 
-  for (size_t i = 0; i < 5; i++) {
-    struct array_stack_result pop_res = array_stack_remove(int_array, int_array->length - 1);
-    int* val = pop_res.value;
+  struct array_stack_result pop_res = array_stack_remove(int_array, 4);
+  int *val = pop_res.value;
 
-    printf("pop: %d\n", *val);
+  printf("pop: %d\n", *val);
+
+  for (size_t i = 0; i < int_array->length; i++) {
+    int *gotten = array_stack_get(int_array, i).value;
+    printf("i: %zu, val: %d\n", i, *gotten);
   }
 
+  *val = *val + 50;
+  array_stack_set(int_array, 1, val);
   array_stack_print(int_array, ", ", int_print);
 }
 
@@ -164,6 +169,17 @@ struct array_stack_result array_stack_get(struct array_stack *as, size_t i) {
   }
 
   return (struct array_stack_result){.status = status, .value = value};
+}
+
+struct array_stack_result array_stack_set(struct array_stack *as, size_t i,
+                                          void *x) {
+  struct array_stack_result result = array_stack_get(as, i);
+
+  if (result.status == SUCCESS) {
+    memcpy(as->backing + i * as->type_size, x, as->type_size);
+  }
+
+  return result;
 }
 
 enum op_status array_stack_resize(struct array_stack *as) {
