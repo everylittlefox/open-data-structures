@@ -1,43 +1,7 @@
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-typedef uint8_t byte;
-
-struct array_stack {
-  byte *backing;
-  size_t capacity; // this is 'length' in the book
-  size_t length;   // this is 'n' in the book
-  size_t type_size;
-};
-
-enum op_status { SUCCESS, FAILURE };
-
-struct array_stack_result {
-  enum op_status status;
-  void *value;
-};
-
-// start with a capacity of 1
-struct array_stack_result array_stack_init(size_t type_size);
-struct array_stack_result array_stack_get(struct array_stack *as, size_t i);
-struct array_stack_result array_stack_set(struct array_stack *as, size_t i,
-                                          void *x);
-struct array_stack_result array_stack_remove(struct array_stack *as, size_t i);
-
-// does growth and shrink of the backing array
-// - shrink when capacity >= 3 * length
-// - else expand
-// - in both cases, capacity becomes max(1,2*length)
-enum op_status array_stack_resize(struct array_stack *as);
-enum op_status array_stack_add(struct array_stack *as, size_t i, void *x);
-
-void array_stack_print(struct array_stack *as, char *sep,
-                       void print_elem(void *elem));
+#include "array_stack.h"
 
 void int_print(void *elem) {
   int *e = elem;
@@ -83,24 +47,24 @@ int main(int argc, char *argv[argc + 1]) {
 }
 
 struct array_stack_result array_stack_init(size_t type_size) {
-  struct array_stack *result = malloc(sizeof(struct array_stack));
+  struct array_stack *value = malloc(sizeof(struct array_stack));
   enum op_status status = FAILURE;
 
-  if (result != NULL) {
+  if (value != NULL) {
     byte *backing = malloc(type_size);
 
     if (backing != NULL) {
       status = SUCCESS;
-      *result = (struct array_stack){.backing = backing,
-                                     .capacity = 1,
-                                     .length = 0,
-                                     .type_size = type_size};
+      *value = (struct array_stack){.backing = backing,
+                                    .capacity = 1,
+                                    .length = 0,
+                                    .type_size = type_size};
     } else {
-      result = NULL;
+      value = NULL;
     }
   }
 
-  return (struct array_stack_result){.status = status, .value = result};
+  return (struct array_stack_result){.status = status, .value = value};
 }
 
 enum op_status array_stack_add(struct array_stack *as, size_t i, void *x) {
