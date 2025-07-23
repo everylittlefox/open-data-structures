@@ -66,6 +66,15 @@ int main(int argc, char *argv[argc + 1]) {
       array_stack_print(int_array, ", ", int_print);
     }
   }
+
+  for (size_t i = 0; i < 5; i++) {
+    struct array_stack_result pop_res = array_stack_remove(int_array, int_array->length - 1);
+    int* val = pop_res.value;
+
+    printf("pop: %d\n", *val);
+  }
+
+  array_stack_print(int_array, ", ", int_print);
 }
 
 struct array_stack_result array_stack_init(size_t type_size) {
@@ -109,6 +118,36 @@ enum op_status array_stack_add(struct array_stack *as, size_t i, void *x) {
   memcpy(as->backing + i * as->type_size, x, as->type_size);
   as->length++;
   return SUCCESS;
+}
+
+struct array_stack_result array_stack_remove(struct array_stack *as, size_t i) {
+  struct array_stack_result result = {.status = FAILURE, .value = NULL};
+
+  if (i < as->length && as->length > 0) {
+    result.value = malloc(as->type_size);
+
+    if (result.value != NULL) {
+      // copy value to be removed to result
+      memcpy(result.value, as->backing + i * as->type_size, as->type_size);
+
+      // shift values to the left
+      size_t j = i + 1;
+      while (j < as->length) {
+        byte *left = as->backing + ((j - 1) * as->type_size);
+        byte *right = as->backing + (j * as->type_size);
+        memcpy(left, right, as->type_size);
+        j++;
+      }
+
+      as->length--;
+      if (as->capacity >= 3 * as->length)
+        array_stack_resize(as);
+      // operation still considered a success when resize fails
+      result.status = SUCCESS;
+    }
+  }
+
+  return result;
 }
 
 struct array_stack_result array_stack_get(struct array_stack *as, size_t i) {
