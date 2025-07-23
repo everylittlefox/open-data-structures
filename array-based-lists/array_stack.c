@@ -1,5 +1,6 @@
-#include <string.h>
+#include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "array_stack.h"
 
@@ -31,19 +32,16 @@ int main(int argc, char *argv[argc + 1]) {
     }
   }
 
-  struct array_stack_result pop_res = array_stack_remove(int_array, 4);
-  int *val = pop_res.value;
+  for (size_t i = 0; i < 5; i++) {
+    struct array_stack_result pop_res =
+        array_stack_remove(int_array, int_array->length - 1);
+    int *val = pop_res.value;
 
-  printf("pop: %d\n", *val);
-
-  for (size_t i = 0; i < int_array->length; i++) {
-    int *gotten = array_stack_get(int_array, i).value;
-    printf("i: %zu, val: %d\n", i, *gotten);
+    printf("pop: %d\n", *val);
   }
 
-  *val = *val + 50;
-  array_stack_set(int_array, 1, val);
-  array_stack_print(int_array, ", ", int_print);
+  for (size_t i = 0; i < int_array->length; i++)
+    printf("i: %zu, val: %d\n", i, *((int *)array_stack_get(int_array, i).value));
 }
 
 struct array_stack_result array_stack_init(size_t type_size) {
@@ -75,13 +73,8 @@ enum op_status array_stack_add(struct array_stack *as, size_t i, void *x) {
   }
 
   // shift values to the right
-  size_t j = as->length - 1;
-  while (j >= i && j < as->length) {
-    byte *left = as->backing + (j * as->type_size);
-    byte *right = as->backing + ((j + 1) * as->type_size);
-    memcpy(right, left, as->type_size);
-    j--;
-  }
+  memmove(as->backing + (i + 1) * as->type_size,
+          as->backing + i * as->type_size, (as->length - i) * as->type_size);
 
   // insert x into as
   memcpy(as->backing + i * as->type_size, x, as->type_size);
@@ -100,13 +93,9 @@ struct array_stack_result array_stack_remove(struct array_stack *as, size_t i) {
       memcpy(result.value, as->backing + i * as->type_size, as->type_size);
 
       // shift values to the left
-      size_t j = i + 1;
-      while (j < as->length) {
-        byte *left = as->backing + ((j - 1) * as->type_size);
-        byte *right = as->backing + (j * as->type_size);
-        memcpy(left, right, as->type_size);
-        j++;
-      }
+      memmove(as->backing + i * as->type_size,
+              as->backing + (i + 1) * as->type_size,
+              (as->length - i - 1) * as->type_size);
 
       as->length--;
       if (as->capacity >= 3 * as->length)
