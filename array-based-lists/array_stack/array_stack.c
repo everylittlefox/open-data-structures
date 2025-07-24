@@ -138,7 +138,7 @@ enum result_status array_stack_resize(struct array_stack *as) {
 
 void array_stack_print(struct array_stack *as, char *sep,
                        void print_elem(void *elem)) {
-  printf("[");
+  printf("array_stack([");
 
   for (size_t i = 0; i < as->length; i++) {
     if (i > 0)
@@ -147,5 +147,5 @@ void array_stack_print(struct array_stack *as, char *sep,
     print_elem(as->backing + i * as->type_size);
   }
 
-  printf("]\n");
+  printf("])\n");
 }
