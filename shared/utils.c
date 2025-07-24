@@ -1,5 +1,6 @@
-#include "utils.h"
 #include <string.h>
+#include <stdio.h>
+#include "utils.h"
 
 enum result_status result_unwrap(struct result *result, void *out) {
   if (result->status == SUCCESS && result->value_size > 0) {
@@ -13,4 +14,10 @@ enum result_status result_unwrap(struct result *result, void *out) {
   }
 
   return FAILURE;
+}
+
+void print_int(void *elem) {
+  int *e = elem;
+
+  printf("%d", *e);
 }

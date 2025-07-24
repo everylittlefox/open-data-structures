@@ -3,12 +3,6 @@
 
 #include "array_stack.h"
 
-void int_print(void *elem) {
-  int *e = elem;
-
-  printf("%d", *e);
-}
-
 int main(int argc, char *argv[argc + 1]) {
   struct result init_result = array_stack_init(sizeof(int));
   struct array_stack int_array;
@@ -26,7 +20,7 @@ int main(int argc, char *argv[argc + 1]) {
   for (size_t i = 0; i < 5; i++) {
     if (i % 2 == 0) {
       array_stack_add(&int_array, i, &ins);
-      array_stack_print(&int_array, ", ", int_print);
+      array_stack_print(&int_array, ", ", print_int);
     }
   }
 
