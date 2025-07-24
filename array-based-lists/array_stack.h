@@ -15,11 +15,12 @@ struct array_stack {
   size_t type_size;
 };
 
-enum op_status { SUCCESS, FAILURE };
+enum result_status { SUCCESS, FAILURE };
 
 struct array_stack_result {
-  enum op_status status;
+  enum result_status status;
   void *value;
+  size_t value_size;
 };
 
 // start with a capacity of 1
@@ -33,10 +34,12 @@ struct array_stack_result array_stack_remove(struct array_stack *as, size_t i);
 // - shrink when capacity >= 3 * length
 // - else expand
 // - in both cases, capacity becomes max(1,2*length)
-enum op_status array_stack_resize(struct array_stack *as);
-enum op_status array_stack_add(struct array_stack *as, size_t i, void *x);
+enum result_status array_stack_resize(struct array_stack *as);
+enum result_status array_stack_add(struct array_stack *as, size_t i, void *x);
 
 void array_stack_print(struct array_stack *as, char *sep,
                        void print_elem(void *elem));
 
+enum result_status array_stack_result_unwrap(struct array_stack_result *result,
+                                             void *out);
 #endif
