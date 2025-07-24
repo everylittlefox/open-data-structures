@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "array_stack.h"
@@ -11,10 +10,10 @@ void int_print(void *elem) {
 }
 
 int main(int argc, char *argv[argc + 1]) {
-  struct array_stack_result init_result = array_stack_init(sizeof(int));
+  struct result init_result = array_stack_init(sizeof(int));
   struct array_stack int_array;
 
-  if (array_stack_result_unwrap(&init_result, &int_array) == FAILURE) {
+  if (result_unwrap(&init_result, &int_array) == FAILURE) {
     return EXIT_FAILURE;
   }
 
@@ -32,23 +31,23 @@ int main(int argc, char *argv[argc + 1]) {
   }
 
   for (size_t i = 0; i < 5; i++) {
-    struct array_stack_result pop_res =
+    struct result pop_res =
         array_stack_remove(&int_array, int_array.length - 1);
     int popped;
-    array_stack_result_unwrap(&pop_res, &popped);
+    result_unwrap(&pop_res, &popped);
     printf("pop: %d\n", popped);
   }
 
   for (size_t i = 0; i < int_array.length; i++) {
-    struct array_stack_result get_res = array_stack_get(&int_array, i);
+    struct result get_res = array_stack_get(&int_array, i);
     int gotten;
-    array_stack_result_unwrap(&get_res, &gotten);
+    result_unwrap(&get_res, &gotten);
     printf("i: %zu, val: %d\n", i, gotten);
   }
 }
 
-struct array_stack_result array_stack_init(size_t type_size) {
-  struct array_stack_result result = {.value = NULL, .status = FAILURE};
+struct result array_stack_init(size_t type_size) {
+  struct result result = {.value = NULL, .status = FAILURE};
   struct array_stack *value = malloc(sizeof(struct array_stack));
 
   if (value != NULL) {
@@ -86,8 +85,8 @@ enum result_status array_stack_add(struct array_stack *as, size_t i, void *x) {
   return SUCCESS;
 }
 
-struct array_stack_result array_stack_remove(struct array_stack *as, size_t i) {
-  struct array_stack_result result = array_stack_get(as, i);
+struct result array_stack_remove(struct array_stack *as, size_t i) {
+  struct result result = array_stack_get(as, i);
 
   if (result.status == SUCCESS) {
     // shift values to the left
@@ -103,8 +102,8 @@ struct array_stack_result array_stack_remove(struct array_stack *as, size_t i) {
   return result;
 }
 
-struct array_stack_result array_stack_get(struct array_stack *as, size_t i) {
-  struct array_stack_result result = {.status = FAILURE, .value = NULL};
+struct result array_stack_get(struct array_stack *as, size_t i) {
+  struct result result = {.status = FAILURE, .value = NULL};
 
   if (i < as->length) {
     result.value = malloc(as->type_size);
@@ -119,9 +118,8 @@ struct array_stack_result array_stack_get(struct array_stack *as, size_t i) {
   return result;
 }
 
-struct array_stack_result array_stack_set(struct array_stack *as, size_t i,
-                                          void *x) {
-  struct array_stack_result result = array_stack_get(as, i);
+struct result array_stack_set(struct array_stack *as, size_t i, void *x) {
+  struct result result = array_stack_get(as, i);
 
   if (result.status == SUCCESS) {
     memcpy(as->backing + i * as->type_size, x, as->type_size);
@@ -156,19 +154,4 @@ void array_stack_print(struct array_stack *as, char *sep,
   }
 
   printf("]\n");
-}
-
-enum result_status array_stack_result_unwrap(struct array_stack_result *result,
-                                             void *out) {
-  if (result->status == SUCCESS && result->value_size > 0) {
-    memcpy(out, result->value, result->value_size);
-
-    free(result->value);
-    result->value = NULL;
-    result->value_size = 0;
-
-    return SUCCESS;
-  }
-
-  return FAILURE;
 }
